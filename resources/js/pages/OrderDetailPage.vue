@@ -119,6 +119,7 @@ const { loading, error, request } = useApi();
 const order = ref(null);
 const refundModalOpen = ref(false);
 const refundForm = ref([]);
+const idempotencyKey = ref(null);
 
 const itemColumns = [
     { key: 'product', label: 'Produk' },
@@ -144,6 +145,7 @@ async function fetchOrder() {
 }
 
 function openRefundModal() {
+    idempotencyKey.value = `refund-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     refundForm.value = (order.value?.items || [])
         .map((item) => ({
             order_item_id: item.id,
@@ -164,7 +166,7 @@ async function submitRefund() {
 
     await request(`/orders/${order.value.id}/refund`, {
         method: 'POST',
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({ items, idempotency_key: idempotencyKey.value }),
     });
 
     refundModalOpen.value = false;

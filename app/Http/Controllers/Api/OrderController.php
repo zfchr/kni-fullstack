@@ -40,7 +40,7 @@ class OrderController extends Controller
             $updatedOrder = $action->execute(
                 order: $order,
                 items: $request->validated('items'),
-                idempotencyKey: $request->validated('idempotency_key') ?? $request->header('Idempotency-Key'),
+                idempotencyKey: $request->validated('idempotency_key'),
                 userId: $request->user()?->id,
             );
 

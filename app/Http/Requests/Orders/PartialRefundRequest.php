@@ -11,6 +11,13 @@ class PartialRefundRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        $this->mergeIfMissing(array_filter([
+            'idempotency_key' => $this->header('Idempotency-Key'),
+        ]));
+    }
+
     public function rules(): array
     {
         return [
